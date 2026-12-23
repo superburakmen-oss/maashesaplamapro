@@ -146,7 +146,6 @@
       <div class="flex items-start justify-between gap-3">
         <div class="flex items-center gap-3.5">
           <div class="w-12 h-12 rounded-2xl bg-[#5446f5] flex items-center justify-center shrink-0 shadow-lg shadow-indigo-950/60">
-            <!-- Hesap Makinesi SVG -->
             <svg class="w-6 h-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
               <rect x="4" y="2.5" width="16" height="19" rx="2.5"></rect>
               <line x1="8" y1="7" x2="16" y2="7"></line>
@@ -172,7 +171,6 @@
         </span>
       </div>
 
-      <!-- Saat Rozetleri -->
       <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
         <span class="pill-time px-3 py-1.5 rounded-xl flex items-center gap-1.5 text-slate-200 dark:text-slate-200">
           <svg class="w-3.5 h-3.5 text-indigo-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -189,7 +187,6 @@
         </span>
       </div>
 
-      <!-- Aksiyon Butonları: Sıfırla, Tema, Kaydet ve Çık -->
       <div class="flex flex-wrap items-center gap-2 no-print">
         <button id="btnReset" type="button" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-semibold sub-surface hover:border-indigo-400/50 active:scale-[0.98] transition flex items-center gap-1.5">
           <svg class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
@@ -199,7 +196,6 @@
           Sıfırla
         </button>
         <button id="btnTheme" type="button" aria-label="Tema Değiştir" class="p-2.5 rounded-xl sub-surface hover:border-indigo-400/50 active:scale-[0.98] transition">
-          <!-- Güneş / Ay ikonu JS ile güncellenir -->
           <svg id="themeIcon" class="w-4 h-4 text-amber-300" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
             <circle cx="12" cy="12" r="4"></circle>
             <path d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
@@ -216,7 +212,7 @@
       </div>
     </section>
 
-    <!-- 2. GENEL TOPLAM HAKEDİŞ (Mor Gradyan Kart) -->
+    <!-- 2. GENEL TOPLAM HAKEDİŞ -->
     <section class="hero-gradient rounded-3xl p-5 sm:p-6 text-white">
       <div class="flex items-center justify-between">
         <span class="text-xs font-bold tracking-wider uppercase text-indigo-100/90">GENEL TOPLAM HAKEDİŞ</span>
@@ -326,7 +322,6 @@
           <button id="workdaysInc" type="button" class="w-10 h-11 rounded-xl bg-[#1c2349] hover:bg-indigo-600/40 border border-indigo-400/20 font-bold text-lg active:scale-95 transition">+</button>
         </div>
       </div>
-      <!-- YENİ: Seçilen ay/yıla göre otomatik haftaiçi iş günü bilgisi -->
       <p id="autoWorkdaysInfo" class="text-xs text-slate-400 leading-snug px-1"></p>
     </section>
 
@@ -367,7 +362,7 @@
       </div>
     </section>
 
-    <!-- 8. Ücretsiz İzin Yönetimi (Tam Gün + Saatlik İzin) -->
+    <!-- 8. Ücretsiz İzin Yönetimi -->
     <section class="card-surface rounded-3xl p-5 space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -385,7 +380,6 @@
         </span>
       </div>
 
-      <!-- Tam Gün İzin -->
       <div class="leave-full rounded-2xl p-4 flex items-center justify-between gap-3">
         <div>
           <div class="text-sm font-bold">Tam Gün İzin</div>
@@ -398,7 +392,6 @@
         </div>
       </div>
 
-      <!-- Saatlik İzin (Yarım Gün Yerine) -->
       <div class="leave-hourly rounded-2xl p-4 space-y-3">
         <div class="flex items-start justify-between gap-3">
           <div>
@@ -432,7 +425,7 @@
       </div>
     </section>
 
-    <!-- 9. Ayarlar / Sabit Parametreler (Açılır Panel) -->
+    <!-- 9. Ayarlar -->
     <section class="card-surface rounded-3xl overflow-hidden no-print">
       <button id="toggleSettings" type="button" class="w-full px-5 py-4 flex items-center justify-between text-left hover:bg-white/[0.02] transition">
         <div class="flex items-center gap-2.5">
@@ -519,7 +512,7 @@
       </div>
     </section>
 
-    <!-- 10. Çalışma Saatleri ve Mola Planı Kartları -->
+    <!-- 10. Çalışma Saatleri ve Mola Planı -->
     <section class="card-surface rounded-3xl p-5 space-y-3.5">
       <div class="flex items-center gap-2.5">
         <span class="text-amber-400">
@@ -744,9 +737,6 @@
         }
       }
 
-      /* =========================================================
-         YENİ: Ay/Yıla göre haftaiçi (Pzt-Cum) iş günü sayısı
-         ========================================================= */
       const MONTH_INDEX = {
         Ocak: 0, Şubat: 1, Mart: 2, Nisan: 3, Mayıs: 4, Haziran: 5,
         Temmuz: 6, Ağustos: 7, Eylül: 8, Ekim: 9, Kasım: 10, Aralık: 11,
@@ -758,7 +748,7 @@
         const daysInMonth = new Date(year, m + 1, 0).getDate();
         let count = 0;
         for (let d = 1; d <= daysInMonth; d++) {
-          const wd = new Date(year, m, d).getDay(); // 0=Pazar, 6=Cumartesi
+          const wd = new Date(year, m, d).getDay();
           if (wd !== 0 && wd !== 6) count++;
         }
         return count;
@@ -781,18 +771,15 @@
         const netWorkMins = Math.max(60, shiftMins - totalBreakMins);
         const netWorkHours = netWorkMins / 60;
 
-        // Mesai hesabı
         const overtimePerDay = (baseSalary / 30 / refHours) * 1.5 * 10;
         const overtimeAmount = state.overtimeDays * overtimePerDay;
 
-        // İzin kesintileri
         const fullLeaveSalaryCut = state.fullLeaveDays * dailySalary;
         const hourlyLeaveSalaryCut = (state.hourlyLeaveHours / netWorkHours) * dailySalary;
         const totalLeaveSalaryCut = fullLeaveSalaryCut + hourlyLeaveSalaryCut;
 
         const netSalary = Math.max(0, baseSalary - totalLeaveSalaryCut + overtimeAmount);
 
-        // Yol parası (haftaiçi tavan + mesai eklemesi + izin kesintisi)
         const baseTransportRaw = state.workdays * state.transportDaily;
         const baseTransportCapped =
           state.transportMax > 0 ? Math.min(baseTransportRaw, state.transportMax) : baseTransportRaw;
@@ -805,7 +792,6 @@
           baseTransportCapped + overtimeTransport - fullLeaveTransportCut - hourlyLeaveTransportCut
         );
 
-        // Yemek parası (Setcard)
         const baseFoodRaw = state.workdays * state.foodDaily;
         const baseFoodCapped = state.foodMax > 0 ? Math.min(baseFoodRaw, state.foodMax) : baseFoodRaw;
         const overtimeFood = state.overtimeDays * state.foodDaily;
@@ -826,32 +812,14 @@
           hourlyLeaveFoodCut;
 
         return {
-          baseSalary,
-          dailySalary,
-          refHours,
-          shiftMins,
-          morningMins,
-          lunchMins,
-          afternoonMins,
-          totalBreakMins,
-          netWorkMins,
-          netWorkHours,
-          overtimePerDay,
-          overtimeAmount,
-          overtimeTransport,
-          overtimeFood,
-          totalLeaveSalaryCut,
-          fullLeaveTransportCut,
-          hourlyLeaveTransportCut,
-          fullLeaveFoodCut,
-          hourlyLeaveFoodCut,
-          totalLeaveCutDisplay,
-          baseTransportCapped,
-          baseFoodCapped,
-          netSalary,
-          netTransport,
-          netFood,
-          grandTotal,
+          baseSalary, dailySalary, refHours,
+          shiftMins, morningMins, lunchMins, afternoonMins,
+          totalBreakMins, netWorkMins, netWorkHours,
+          overtimePerDay, overtimeAmount, overtimeTransport, overtimeFood,
+          totalLeaveSalaryCut, fullLeaveTransportCut, hourlyLeaveTransportCut,
+          fullLeaveFoodCut, hourlyLeaveFoodCut, totalLeaveCutDisplay,
+          baseTransportCapped, baseFoodCapped,
+          netSalary, netTransport, netFood, grandTotal,
         };
       }
 
@@ -859,37 +827,30 @@
         applyTheme();
         const calc = computeCalculations();
 
-        // Üst saat rozetleri
         document.getElementById('badgeShift').textContent = `${state.shiftStart} - ${state.shiftEnd}`;
         document.getElementById('badgeBreak').textContent =
           `Mola: ${formatDuration(calc.totalBreakMins)} (${calc.morningMins}+${calc.lunchMins}+${calc.afternoonMins})`;
         document.getElementById('badgeNet').textContent =
           `Net: ${formatDuration(calc.netWorkMins)} (Mesai: ${String(calc.refHours).replace('.', ',')}s)`;
 
-        // KPI kartları
         document.getElementById('kpiGrandTotal').textContent = formatTL(calc.grandTotal);
         document.getElementById('kpiNetSalary').textContent = formatTL(calc.netSalary);
         document.getElementById('kpiBaseSalaryNote').textContent = `Temel: ${formatTL(calc.baseSalary)}`;
-
         document.getElementById('kpiNetTransport').textContent = formatTL(calc.netTransport);
         document.getElementById('kpiTransportNote').textContent = `Haftaiçi: ${formatTL(calc.baseTransportCapped)}`;
-
         document.getElementById('kpiNetFood').textContent = formatTL(calc.netFood);
         document.getElementById('kpiFoodNote').textContent = `Haftaiçi: ${formatTL(calc.baseFoodCapped)}`;
 
-        // Dönem & iş günü
         document.getElementById('selectYear').value = String(state.year);
         document.getElementById('selectMonth').value = state.month;
         document.getElementById('workdaysVal').textContent = String(state.workdays);
 
-        // YENİ: Seçilen ay/yıl için otomatik haftaiçi iş günü bilgisi
         const autoInfo = document.getElementById('autoWorkdaysInfo');
         if (autoInfo) {
           const autoDays = countWeekdays(state.year, state.month);
           autoInfo.textContent = `${state.month} ${state.year} için haftaiçi (Pzt-Cum) iş günü sayısı: ${autoDays} gün (otomatik)`;
         }
 
-        // Mesai
         document.getElementById('overtimeDaysVal').textContent = String(state.overtimeDays);
         document.getElementById('overtimeHoursLabel').textContent = `${state.overtimeDays * 10} saat`;
         document.getElementById('overtimeBadge').textContent = `+${formatTL(calc.overtimeAmount)}`;
@@ -898,7 +859,6 @@
         document.getElementById('overtimePerksNote').innerHTML =
           `• Ayrıca her mesai günü için <strong class="text-white">+${formatTL(state.transportDaily)}</strong> yol ve <strong class="text-white">+${formatTL(state.foodDaily)}</strong> yemek eklenir.`;
 
-        // İzin
         document.getElementById('fullLeaveVal').textContent = String(state.fullLeaveDays);
         document.getElementById('hourlyLeaveVal').textContent = `${String(state.hourlyLeaveHours).replace('.', ',')}s`;
         document.getElementById('hourlyLeaveInput').value = String(state.hourlyLeaveHours);
@@ -907,7 +867,6 @@
         document.getElementById('hourlyLeaveDesc').textContent =
           `Net çalışma (${formatDuration(calc.netWorkMins)}) saatine oranlı maaş kesintisi (${formatTL(calc.totalLeaveSalaryCut - state.fullLeaveDays * calc.dailySalary)})`;
 
-        // Ayarlar inputları
         document.getElementById('paramBaseSalary').value = state.baseSalary;
         document.getElementById('paramOvertimeRef').value = state.overtimeRefHours;
         document.getElementById('paramTransportDaily').value = state.transportDaily;
@@ -923,17 +882,14 @@
         document.getElementById('timeAfternoonStart').value = state.afternoonStart;
         document.getElementById('timeAfternoonEnd').value = state.afternoonEnd;
 
-        // Mola planı kartları
         document.getElementById('cardShiftRange').textContent = `${state.shiftStart} - ${state.shiftEnd}`;
         document.getElementById('cardMorningRange').textContent = `${state.morningStart} - ${state.morningEnd} (${calc.morningMins}dk)`;
         document.getElementById('cardLunchRange').innerHTML = `${state.lunchStart} - ${state.lunchEnd}<br/>(${calc.lunchMins}dk)`;
         document.getElementById('cardAfternoonRange').textContent = `${state.afternoonStart} - ${state.afternoonEnd} (${calc.afternoonMins}dk)`;
 
-        // Döküm alt başlığı
         document.getElementById('docPeriodSubtitle').textContent =
           `Dönem: ${state.month} ${state.year} • ${state.workdays} haftaiçi iş günü`;
 
-        // Tablo satırları
         const rows = [
           {
             kalem: 'Aylık Sabit Maaş',
@@ -1003,27 +959,46 @@
 
       function buildSummaryText() {
         const calc = computeCalculations();
-        return [
-          `Maaş Hesaplama Özeti (${state.month} ${state.year})`,
-          `Haftaiçi İş Günü: ${state.workdays}`,
-          `Net Nakit Maaş: ${formatTL(calc.netSalary)}`,
-          `Net Yol Parası: ${formatTL(calc.netTransport)}`,
-          `Net Yemek (Setcard): ${formatTL(calc.netFood)}`,
-          `Mesai Günü: ${state.overtimeDays} (${formatTL(calc.overtimeAmount)})`,
-          `İzin: ${state.fullLeaveDays} tam gün, ${state.hourlyLeaveHours} saat (-${formatTL(calc.totalLeaveCutDisplay)})`,
-          `GENEL TOPLAM HAKEDİŞ: ${formatTL(calc.grandTotal)}`,
-        ].join('\n');
+        const line = '────────────────────';
+        const overtimeTotal = calc.overtimeAmount + calc.overtimeTransport + calc.overtimeFood;
+
+        const lines = [
+          `📊 *Maaş Hesaplama Özeti (${state.month} ${state.year})*`,
+          line,
+          `• Haftaiçi İş Günü: ${state.workdays} gün`,
+        ];
+
+        if (state.fullLeaveDays > 0) {
+          lines.push(`• Tam Gün İzin: ${state.fullLeaveDays} gün`);
+        }
+        if (state.hourlyLeaveHours > 0) {
+          lines.push(`• Saatlik İzin: ${String(state.hourlyLeaveHours).replace('.', ',')} saat`);
+        }
+        if (state.overtimeDays > 0) {
+          lines.push(
+            `• Mesai Günü: ${state.overtimeDays} gün (${state.overtimeDays * 10} saat) → +${formatTL(overtimeTotal)} (Ücret+Yol+Yemek)`
+          );
+        }
+
+        lines.push(
+          line,
+          `💵 Net Nakit Maaş: *${formatTL(calc.netSalary)}*`,
+          `🚌 Net Yol Parası: *${formatTL(calc.netTransport)}*`,
+          `🍽️ Net Yemek (Setcard): *${formatTL(calc.netFood)}*`,
+          line,
+          `✅ *GENEL TOPLAM: ${formatTL(calc.grandTotal)}*`
+        );
+
+        return lines.join('\n');
       }
 
       function bindEvents() {
-        // Tema
         document.getElementById('btnTheme').addEventListener('click', () => {
           state.theme = state.theme === 'dark' ? 'light' : 'dark';
           render();
           saveState('Tema kaydedildi.');
         });
 
-        // Sıfırla
         document.getElementById('btnReset').addEventListener('click', () => {
           state = { ...DEFAULT_STATE };
           recalcWorkdaysFromPeriod();
@@ -1031,12 +1006,10 @@
           saveState('Varsayılan ayarlara sıfırlandı.');
         });
 
-        // Kaydet ve Çık
         document.getElementById('btnSaveExit').addEventListener('click', () => {
           saveState('Tüm ayarlar ve veriler kalıcı olarak kaydedildi.');
         });
 
-        // Dönem (YENİ: ay/yıl değişince iş günü otomatik hesaplanır)
         document.getElementById('selectYear').addEventListener('change', (e) => {
           state.year = Number(e.target.value);
           recalcWorkdaysFromPeriod();
@@ -1050,7 +1023,6 @@
           saveState();
         });
 
-        // İş günü (manuel düzeltme)
         document.getElementById('workdaysDec').addEventListener('click', () => {
           state.workdays = Math.max(0, state.workdays - 1);
           render();
@@ -1062,7 +1034,6 @@
           saveState();
         });
 
-        // Mesai
         document.getElementById('overtimeDec').addEventListener('click', () => {
           state.overtimeDays = Math.max(0, state.overtimeDays - 1);
           render();
@@ -1074,7 +1045,6 @@
           saveState();
         });
 
-        // Tam gün izin
         document.getElementById('fullLeaveDec').addEventListener('click', () => {
           state.fullLeaveDays = Math.max(0, state.fullLeaveDays - 1);
           render();
@@ -1086,7 +1056,6 @@
           saveState();
         });
 
-        // Saatlik izin
         document.getElementById('hourlyLeaveDec').addEventListener('click', () => {
           state.hourlyLeaveHours = Math.max(0, Number((state.hourlyLeaveHours - 0.5).toFixed(2)));
           render();
@@ -1109,7 +1078,6 @@
           saveState();
         });
 
-        // Ayarlar açılır panel
         document.getElementById('toggleSettings').addEventListener('click', () => {
           const panel = document.getElementById('settingsPanel');
           const chevron = document.getElementById('settingsChevron');
@@ -1118,7 +1086,6 @@
           chevron.style.transform = isHidden ? 'rotate(180deg)' : 'rotate(0deg)';
         });
 
-        // Sabit parametreler & saatler
         const numericBindings = [
           ['paramBaseSalary', 'baseSalary'],
           ['paramOvertimeRef', 'overtimeRefHours'],
@@ -1155,7 +1122,6 @@
           });
         });
 
-        // Özeti Kopyala
         document.getElementById('btnCopySummary').addEventListener('click', () => {
           const text = buildSummaryText();
           const ta = document.createElement('textarea');
@@ -1173,7 +1139,6 @@
           document.body.removeChild(ta);
         });
 
-        // CSV İndir
         document.getElementById('btnDownloadCsv').addEventListener('click', () => {
           const calc = computeCalculations();
           const lines = [
@@ -1197,15 +1162,12 @@
           showToast('CSV dosyası indirildi.', 'success');
         });
 
-        // Yazdır / PDF
         document.getElementById('btnPrintPdf').addEventListener('click', () => {
           window.print();
         });
       }
 
-      // Sayfa açılışında seçili döneme göre iş gününü otomatik ayarla
       recalcWorkdaysFromPeriod();
-
       bindEvents();
       render();
     })();
