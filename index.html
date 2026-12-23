@@ -645,6 +645,9 @@
       let state = loadState();
       let toastTimer = null;
 
+      /* =========================================================
+         GÜVENLİ localStorage ERİŞİMİ (Android uyumluluğu)
+         ========================================================= */
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -652,7 +655,7 @@
           const parsed = JSON.parse(raw);
           return { ...DEFAULT_STATE, ...parsed };
         } catch (err) {
-          console.error('Kayıt okunamadı:', err);
+          console.warn('localStorage erişilemiyor, varsayılan ayarlar kullanılıyor:', err);
           return { ...DEFAULT_STATE };
         }
       }
@@ -667,8 +670,12 @@
           }
           if (message) showToast(message, 'success');
         } catch (err) {
-          console.error('Kayıt hatası:', err);
-          showToast('Kaydetme sırasında hata oluştu.', 'error');
+          console.warn('Kayıt yapılamadı (localStorage engelli olabilir):', err);
+          const badge = document.getElementById('saveStatusBadge');
+          if (badge) {
+            badge.textContent = 'Kayıt Yok';
+            badge.className = 'text-[11px] font-semibold px-2.5 py-1 rounded-full bg-amber-500/15 text-amber-400 border border-amber-500/30 shrink-0';
+          }
         }
       }
 
@@ -964,7 +971,6 @@
         const line = '────────────────────';
         const overtimeTotal = calc.overtimeAmount + calc.overtimeTransport + calc.overtimeFood;
 
-        // Kazanç kalemleri
         const earnings = [
           `Aylık Sabit Maaş (30 gün)      : ${formatTL(calc.baseSalary)}`,
           `Temel Yol Parası (${state.workdays} gün)   : ${formatTL(calc.baseTransportCapped)}`,
@@ -975,7 +981,6 @@
           earnings.push(`Mesai Yol + Yemek (${state.overtimeDays} gün)  : +${formatTL(calc.overtimeTransport + calc.overtimeFood)}`);
         }
 
-        // Kesinti kalemleri
         const deductions = [];
         if (state.fullLeaveDays > 0) {
           deductions.push(
