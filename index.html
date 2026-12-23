@@ -603,6 +603,29 @@
       </div>
     </section>
 
+    <!-- 11.5 Aylık Kayıt Arşivi -->
+    <section class="card-surface rounded-3xl p-5 space-y-4 no-print">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="text-purple-400">
+            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path d="M21 8v13H3V8"></path>
+              <path d="M1 3h22v5H1z"></path>
+              <path d="M10 12h4"></path>
+            </svg>
+          </span>
+          <h2 class="text-lg font-bold">Aylık Kayıt Arşivi</h2>
+        </div>
+        <span id="archiveCountBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-purple-500/15 text-purple-300 border border-purple-500/30 tabular-nums">
+          0 kayıt
+        </span>
+      </div>
+      <p class="text-xs text-slate-400 leading-snug">
+        Her ay otomatik olarak arşive eklenir. Bir kayda tıklayarak o aya ait tüm verileri geri yükleyebilirsin.
+      </p>
+      <div id="archiveList" class="space-y-2"></div>
+    </section>
+
     <!-- 12. Kural Notları -->
     <section class="card-surface rounded-3xl p-5">
       <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
@@ -640,6 +663,7 @@
         lunchEnd: '14:15',
         afternoonStart: '16:00',
         afternoonEnd: '16:15',
+        archive: [],
       };
 
       let state = loadState();
@@ -660,8 +684,52 @@
         }
       }
 
+      function archiveKey(year, month) {
+        return `${year}-${month}`;
+      }
+
+      function upsertArchive() {
+        try {
+          const key = archiveKey(state.year, state.month);
+          const snapshot = {
+            key,
+            year: state.year,
+            month: state.month,
+            savedAt: new Date().toISOString(),
+            data: {
+              workdays: state.workdays,
+              overtimeDays: state.overtimeDays,
+              fullLeaveDays: state.fullLeaveDays,
+              hourlyLeaveHours: state.hourlyLeaveHours,
+              deductPerksOnHourly: state.deductPerksOnHourly,
+              baseSalary: state.baseSalary,
+              overtimeRefHours: state.overtimeRefHours,
+              transportDaily: state.transportDaily,
+              transportMax: state.transportMax,
+              foodDaily: state.foodDaily,
+              foodMax: state.foodMax,
+              shiftStart: state.shiftStart,
+              shiftEnd: state.shiftEnd,
+              morningStart: state.morningStart,
+              morningEnd: state.morningEnd,
+              lunchStart: state.lunchStart,
+              lunchEnd: state.lunchEnd,
+              afternoonStart: state.afternoonStart,
+              afternoonEnd: state.afternoonEnd,
+            },
+          };
+          if (!Array.isArray(state.archive)) state.archive = [];
+          const idx = state.archive.findIndex((a) => a.key === key);
+          if (idx >= 0) state.archive[idx] = snapshot;
+          else state.archive.push(snapshot);
+        } catch (err) {
+          console.warn('Arşiv güncellenemedi:', err);
+        }
+      }
+
       function saveState(message) {
         try {
+          upsertArchive();
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
           const badge = document.getElementById('saveStatusBadge');
           if (badge) {
@@ -961,6 +1029,101 @@
         `
           )
           .join('');
+
+        renderArchive();
+      }
+
+      /* =========================================================
+         AYLIK KAYIT ARŞİVİ
+         ========================================================= */
+      function renderArchive() {
+        const list = document.getElementById('archiveList');
+        const badge = document.getElementById('archiveCountBadge');
+        if (!list) return;
+        const arr = Array.isArray(state.archive) ? [...state.archive] : [];
+        arr.sort((a, b) => (a.key < b.key ? 1 : -1));
+
+        if (badge) badge.textContent = `${arr.length} kayıt`;
+
+        if (arr.length === 0) {
+          list.innerHTML = `<p class="text-xs text-slate-500 italic px-1">Henüz kayıt yok. Bir ay ayarlayıp "Kaydet ve Çık"a bastığında burada görünür.</p>`;
+          return;
+        }
+
+        list.innerHTML = arr
+          .map((item) => {
+            const isCurrent = item.key === archiveKey(state.year, state.month);
+            const d = item.data || {};
+            return `
+              <div class="sub-surface rounded-2xl p-3.5 flex items-center justify-between gap-3 ${isCurrent ? 'ring-1 ring-purple-400/40' : ''}">
+                <button type="button" class="text-left flex-1 active:scale-[0.99] transition" data-archive-load="${item.key}">
+                  <div class="text-sm font-bold flex items-center gap-2">
+                    ${item.month} ${item.year}
+                    ${isCurrent ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">Aktif</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">
+                    ${d.workdays || 0} iş günü • ${d.overtimeDays || 0} mesai • ${d.fullLeaveDays || 0} tam izin • ${String(d.hourlyLeaveHours || 0).replace('.', ',')}s saatlik izin
+                  </div>
+                </button>
+                <button type="button" class="w-9 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-rose-300 font-bold active:scale-95 transition" data-archive-delete="${item.key}" aria-label="Kaydı sil">×</button>
+              </div>
+            `;
+          })
+          .join('');
+
+        list.querySelectorAll('[data-archive-load]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-archive-load');
+            loadArchive(key);
+          });
+        });
+        list.querySelectorAll('[data-archive-delete]').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            const key = btn.getAttribute('data-archive-delete');
+            deleteArchive(key);
+          });
+        });
+      }
+
+      function loadArchive(key) {
+        const arr = Array.isArray(state.archive) ? state.archive : [];
+        const item = arr.find((a) => a.key === key);
+        if (!item) return;
+        const d = item.data || {};
+        state.year = item.year;
+        state.month = item.month;
+        state.workdays = d.workdays ?? state.workdays;
+        state.overtimeDays = d.overtimeDays ?? 0;
+        state.fullLeaveDays = d.fullLeaveDays ?? 0;
+        state.hourlyLeaveHours = d.hourlyLeaveHours ?? 0;
+        state.deductPerksOnHourly = d.deductPerksOnHourly ?? true;
+        state.baseSalary = d.baseSalary ?? state.baseSalary;
+        state.overtimeRefHours = d.overtimeRefHours ?? state.overtimeRefHours;
+        state.transportDaily = d.transportDaily ?? state.transportDaily;
+        state.transportMax = d.transportMax ?? state.transportMax;
+        state.foodDaily = d.foodDaily ?? state.foodDaily;
+        state.foodMax = d.foodMax ?? state.foodMax;
+        state.shiftStart = d.shiftStart ?? state.shiftStart;
+        state.shiftEnd = d.shiftEnd ?? state.shiftEnd;
+        state.morningStart = d.morningStart ?? state.morningStart;
+        state.morningEnd = d.morningEnd ?? state.morningEnd;
+        state.lunchStart = d.lunchStart ?? state.lunchStart;
+        state.lunchEnd = d.lunchEnd ?? state.lunchEnd;
+        state.afternoonStart = d.afternoonStart ?? state.afternoonStart;
+        state.afternoonEnd = d.afternoonEnd ?? state.afternoonEnd;
+        render();
+        saveState(`${item.month} ${item.year} kaydı geri yüklendi.`);
+      }
+
+      function deleteArchive(key) {
+        const arr = Array.isArray(state.archive) ? state.archive : [];
+        const idx = arr.findIndex((a) => a.key === key);
+        if (idx < 0) return;
+        const item = arr[idx];
+        if (!confirm(`${item.month} ${item.year} kaydını silmek istediğine emin misin?`)) return;
+        state.archive.splice(idx, 1);
+        render();
+        saveState('Kayıt silindi.');
       }
 
       /* =========================================================
