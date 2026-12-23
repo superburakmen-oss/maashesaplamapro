@@ -621,7 +621,7 @@
         </span>
       </div>
       <p class="text-xs text-slate-400 leading-snug">
-        Her ay otomatik olarak arşive eklenir. Bir kayda tıklayarak o aya ait tüm verileri geri yükleyebilirsin.
+        Her ay otomatik olarak arşive eklenir. "İncele" ile o ayın bordro detaylarını görebilir, geri yükleyebilirsin.
       </p>
       <div id="archiveList" class="space-y-2"></div>
     </section>
@@ -635,6 +635,31 @@
       </ul>
     </section>
   </main>
+
+  <!-- Arşiv Detay Modalı -->
+  <div id="archiveModal" class="fixed inset-0 z-50 hidden no-print">
+    <div id="archiveModalBackdrop" class="absolute inset-0 bg-black/70 backdrop-blur-sm"></div>
+    <div class="relative h-full w-full flex items-center justify-center p-4">
+      <div class="card-surface rounded-3xl w-full max-w-[540px] max-h-[90vh] overflow-y-auto p-5 space-y-4">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 id="archiveModalTitle" class="text-lg font-extrabold">Kayıt Detayı</h3>
+            <p id="archiveModalSubtitle" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <button id="archiveModalClose" type="button" class="w-9 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-rose-300 font-bold active:scale-95 transition">×</button>
+        </div>
+        <div id="archiveModalBody" class="space-y-3"></div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="archiveModalLoad" type="button" class="flex-1 px-4 py-2.5 rounded-xl bg-[#5446f5] hover:bg-indigo-500 text-white text-sm font-bold active:scale-[0.98] transition">
+            Bu Kaydı Geri Yükle
+          </button>
+          <button id="archiveModalCopy" type="button" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold active:scale-[0.98] transition">
+            Bordroyu Kopyala
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <script>
     (function () {
@@ -670,7 +695,7 @@
       let toastTimer = null;
 
       /* =========================================================
-         GÜVENLİ localStorage ERİŞİMİ (Android uyumluluğu)
+         GÜVENLİ localStorage ERİŞİMİ
          ========================================================= */
       function loadState() {
         try {
@@ -1055,32 +1080,33 @@
             const isCurrent = item.key === archiveKey(state.year, state.month);
             const d = item.data || {};
             return `
-              <div class="sub-surface rounded-2xl p-3.5 flex items-center justify-between gap-3 ${isCurrent ? 'ring-1 ring-purple-400/40' : ''}">
-                <button type="button" class="text-left flex-1 active:scale-[0.99] transition" data-archive-load="${item.key}">
-                  <div class="text-sm font-bold flex items-center gap-2">
+              <div class="sub-surface rounded-2xl p-3.5 flex items-center justify-between gap-2 ${isCurrent ? 'ring-1 ring-purple-400/40' : ''}">
+                <div class="text-left flex-1 min-w-0">
+                  <div class="text-sm font-bold flex items-center gap-2 flex-wrap">
                     ${item.month} ${item.year}
                     ${isCurrent ? '<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-400/30">Aktif</span>' : ''}
                   </div>
-                  <div class="text-[11px] text-slate-400 mt-0.5">
-                    ${d.workdays || 0} iş günü • ${d.overtimeDays || 0} mesai • ${d.fullLeaveDays || 0} tam izin • ${String(d.hourlyLeaveHours || 0).replace('.', ',')}s saatlik izin
+                  <div class="text-[11px] text-slate-400 mt-0.5 truncate">
+                    ${d.workdays || 0} iş günü • ${d.overtimeDays || 0} mesai • ${d.fullLeaveDays || 0} tam izin • ${String(d.hourlyLeaveHours || 0).replace('.', ',')}s saatlik
                   </div>
-                </button>
-                <button type="button" class="w-9 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-rose-300 font-bold active:scale-95 transition" data-archive-delete="${item.key}" aria-label="Kaydı sil">×</button>
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" class="px-3 h-9 rounded-xl bg-indigo-500/15 hover:bg-indigo-500/30 border border-indigo-400/30 text-indigo-300 text-xs font-bold active:scale-95 transition" data-archive-view="${item.key}">İncele</button>
+                  <button type="button" class="w-9 h-9 rounded-xl bg-rose-500/15 hover:bg-rose-500/30 border border-rose-400/25 text-rose-300 font-bold active:scale-95 transition" data-archive-delete="${item.key}" aria-label="Kaydı sil">×</button>
+                </div>
               </div>
             `;
           })
           .join('');
 
-        list.querySelectorAll('[data-archive-load]').forEach((btn) => {
+        list.querySelectorAll('[data-archive-view]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const key = btn.getAttribute('data-archive-load');
-            loadArchive(key);
+            openArchiveModal(btn.getAttribute('data-archive-view'));
           });
         });
         list.querySelectorAll('[data-archive-delete]').forEach((btn) => {
           btn.addEventListener('click', () => {
-            const key = btn.getAttribute('data-archive-delete');
-            deleteArchive(key);
+            deleteArchive(btn.getAttribute('data-archive-delete'));
           });
         });
       }
@@ -1124,6 +1150,242 @@
         state.archive.splice(idx, 1);
         render();
         saveState('Kayıt silindi.');
+      }
+
+      /* =========================================================
+         ARŞİV DETAY MODALI
+         ========================================================= */
+      let archiveModalKey = null;
+
+      function computeFromData(d) {
+        const baseSalary = Math.max(0, Number(d.baseSalary) || 0);
+        const dailySalary = baseSalary / 30;
+        const refHours = Math.max(0.5, Number(d.overtimeRefHours) || 9.5);
+
+        const shiftMins = diffMinutes(d.shiftStart, d.shiftEnd);
+        const morningMins = diffMinutes(d.morningStart, d.morningEnd);
+        const lunchMins = diffMinutes(d.lunchStart, d.lunchEnd);
+        const afternoonMins = diffMinutes(d.afternoonStart, d.afternoonEnd);
+        const totalBreakMins = morningMins + lunchMins + afternoonMins;
+        const netWorkMins = Math.max(60, shiftMins - totalBreakMins);
+        const netWorkHours = netWorkMins / 60;
+
+        const overtimePerDay = (baseSalary / 30 / refHours) * 1.5 * 10;
+        const overtimeAmount = (d.overtimeDays || 0) * overtimePerDay;
+
+        const fullLeaveSalaryCut = (d.fullLeaveDays || 0) * dailySalary;
+        const hourlyLeaveSalaryCut = ((d.hourlyLeaveHours || 0) / netWorkHours) * dailySalary;
+        const totalLeaveSalaryCut = fullLeaveSalaryCut + hourlyLeaveSalaryCut;
+
+        const netSalary = Math.max(0, baseSalary - totalLeaveSalaryCut + overtimeAmount);
+
+        const baseTransportRaw = (d.workdays || 0) * d.transportDaily;
+        const baseTransportCapped =
+          d.transportMax > 0 ? Math.min(baseTransportRaw, d.transportMax) : baseTransportRaw;
+        const overtimeTransport = (d.overtimeDays || 0) * d.transportDaily;
+        const fullLeaveTransportCut = (d.fullLeaveDays || 0) * d.transportDaily;
+        const hourlyLeaveTransportCut =
+          d.deductPerksOnHourly && (d.hourlyLeaveHours || 0) > 0 ? d.transportDaily : 0;
+        const netTransport = Math.max(
+          0,
+          baseTransportCapped + overtimeTransport - fullLeaveTransportCut - hourlyLeaveTransportCut
+        );
+
+        const baseFoodRaw = (d.workdays || 0) * d.foodDaily;
+        const baseFoodCapped = d.foodMax > 0 ? Math.min(baseFoodRaw, d.foodMax) : baseFoodRaw;
+        const overtimeFood = (d.overtimeDays || 0) * d.foodDaily;
+        const fullLeaveFoodCut = (d.fullLeaveDays || 0) * d.foodDaily;
+        const hourlyLeaveFoodCut =
+          d.deductPerksOnHourly && (d.hourlyLeaveHours || 0) > 0 ? d.foodDaily : 0;
+        const netFood = Math.max(
+          0,
+          baseFoodCapped + overtimeFood - fullLeaveFoodCut - hourlyLeaveFoodCut
+        );
+
+        const grandTotal = netSalary + netTransport + netFood;
+        const totalLeaveCutDisplay =
+          totalLeaveSalaryCut +
+          fullLeaveTransportCut +
+          hourlyLeaveTransportCut +
+          fullLeaveFoodCut +
+          hourlyLeaveFoodCut;
+
+        return {
+          baseSalary, dailySalary, refHours,
+          totalBreakMins, netWorkMins, netWorkHours,
+          overtimePerDay, overtimeAmount, overtimeTransport, overtimeFood,
+          totalLeaveSalaryCut, totalLeaveCutDisplay,
+          baseTransportCapped, baseFoodCapped,
+          netSalary, netTransport, netFood, grandTotal,
+        };
+      }
+
+      function openArchiveModal(key) {
+        const arr = Array.isArray(state.archive) ? state.archive : [];
+        const item = arr.find((a) => a.key === key);
+        if (!item) return;
+        archiveModalKey = key;
+        const d = item.data || {};
+        const calc = computeFromData(d);
+
+        document.getElementById('archiveModalTitle').textContent = `${item.month} ${item.year} Bordro Detayı`;
+        const savedDate = item.savedAt ? new Date(item.savedAt).toLocaleString('tr-TR') : '';
+        document.getElementById('archiveModalSubtitle').textContent = savedDate ? `Kayıt tarihi: ${savedDate}` : '';
+
+        const row = (label, value, color = 'text-slate-100') => `
+          <div class="flex items-start justify-between gap-3 py-1.5">
+            <span class="text-xs text-slate-400 flex-1">${label}</span>
+            <span class="text-sm font-bold tabular-nums ${color} whitespace-nowrap">${value}</span>
+          </div>
+        `;
+
+        const section = (title, rowsHtml) => `
+          <div class="sub-surface rounded-2xl p-4">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-indigo-300 mb-1.5">${title}</div>
+            <div class="divide-y divide-indigo-400/10">${rowsHtml}</div>
+          </div>
+        `;
+
+        const genelRows =
+          row('Haftaiçi İş Günü', `${d.workdays || 0} gün`) +
+          row('Günlük Net Çalışma', formatDuration(calc.netWorkMins)) +
+          row('Toplam Mola', formatDuration(calc.totalBreakMins)) +
+          row('Vardiya', `${d.shiftStart} - ${d.shiftEnd}`) +
+          row('Sabah Çayı', `${d.morningStart} - ${d.morningEnd}`) +
+          row('Öğle Molası', `${d.lunchStart} - ${d.lunchEnd}`) +
+          row('İkindi Çayı', `${d.afternoonStart} - ${d.afternoonEnd}`);
+
+        const paramRows =
+          row('Temel Maaş', formatTL(calc.baseSalary)) +
+          row('Günlük Maaş', formatTL(calc.dailySalary)) +
+          row('Günlük Yol', formatTL(d.transportDaily)) +
+          row('Aylık Max Yol', formatTL(d.transportMax)) +
+          row('Günlük Yemek', formatTL(d.foodDaily)) +
+          row('Aylık Max Yemek', formatTL(d.foodMax)) +
+          row('Mesai Referans Saat', `${String(calc.refHours).replace('.', ',')} saat`);
+
+        let kazancRows = '';
+        kazancRows += row('Aylık Sabit Maaş (30 gün)', formatTL(calc.baseSalary), 'text-white');
+        kazancRows += row(`Temel Yol (${d.workdays || 0} gün × ${formatTL(d.transportDaily)})`, formatTL(calc.baseTransportCapped), 'text-sky-400');
+        kazancRows += row(`Temel Yemek (${d.workdays || 0} gün × ${formatTL(d.foodDaily)})`, formatTL(calc.baseFoodCapped), 'text-amber-400');
+        if ((d.overtimeDays || 0) > 0) {
+          kazancRows += row(`Mesai Ücreti (${d.overtimeDays} gün × ${formatTL(calc.overtimePerDay)})`, `+${formatTL(calc.overtimeAmount)}`, 'text-emerald-400');
+          kazancRows += row(`Mesai Yol + Yemek (${d.overtimeDays} gün)`, `+${formatTL(calc.overtimeTransport + calc.overtimeFood)}`, 'text-emerald-400');
+        }
+
+        let kesintiRows = '';
+        if ((d.fullLeaveDays || 0) > 0) {
+          const fullCut =
+            (d.fullLeaveDays || 0) * calc.dailySalary +
+            (d.fullLeaveDays || 0) * d.transportDaily +
+            (d.fullLeaveDays || 0) * d.foodDaily;
+          kesintiRows += row(`Tam Gün İzin (${d.fullLeaveDays} gün)`, `-${formatTL(fullCut)}`, 'text-rose-400');
+        }
+        if ((d.hourlyLeaveHours || 0) > 0) {
+          const hourlyCut =
+            calc.totalLeaveSalaryCut -
+            (d.fullLeaveDays || 0) * calc.dailySalary +
+            (d.deductPerksOnHourly ? d.transportDaily : 0) +
+            (d.deductPerksOnHourly ? d.foodDaily : 0);
+          kesintiRows += row(
+            `Saatlik İzin (${String(d.hourlyLeaveHours).replace('.', ',')} saat)${d.deductPerksOnHourly ? ' + yol/yemek' : ''}`,
+            `-${formatTL(hourlyCut)}`,
+            'text-rose-400'
+          );
+        }
+
+        const sonucRows =
+          row('Net Nakit Maaş', formatTL(calc.netSalary), 'text-emerald-400 text-base') +
+          row('Net Yol Parası', formatTL(calc.netTransport), 'text-sky-400 text-base') +
+          row('Net Yemek (Setcard)', formatTL(calc.netFood), 'text-amber-400 text-base') +
+          row('GENEL TOPLAM HAKEDİŞ', formatTL(calc.grandTotal), 'text-indigo-300 text-base');
+
+        let html = '';
+        html += section('📅 Genel Bilgiler', genelRows);
+        html += section('⚙️ Sabit Parametreler', paramRows);
+        html += section('💰 Kazançlar', kazancRows);
+        if (kesintiRows) html += section('📉 Kesintiler', kesintiRows);
+        html += section('✅ Sonuç', sonucRows);
+
+        document.getElementById('archiveModalBody').innerHTML = html;
+        document.getElementById('archiveModal').classList.remove('hidden');
+      }
+
+      function closeArchiveModal() {
+        document.getElementById('archiveModal').classList.add('hidden');
+        archiveModalKey = null;
+      }
+
+      function buildSummaryFromData(item) {
+        const d = item.data || {};
+        const calc = computeFromData(d);
+        const line = '────────────────────';
+        const overtimeTotal = calc.overtimeAmount + calc.overtimeTransport + calc.overtimeFood;
+
+        const earnings = [
+          `Aylık Sabit Maaş (30 gün)      : ${formatTL(calc.baseSalary)}`,
+          `Temel Yol Parası (${d.workdays || 0} gün)   : ${formatTL(calc.baseTransportCapped)}`,
+          `Temel Yemek / Setcard (${d.workdays || 0} gün): ${formatTL(calc.baseFoodCapped)}`,
+        ];
+        if ((d.overtimeDays || 0) > 0) {
+          earnings.push(`Mesai Ücreti (${d.overtimeDays} gün)     : +${formatTL(calc.overtimeAmount)}`);
+          earnings.push(`Mesai Yol + Yemek (${d.overtimeDays} gün)  : +${formatTL(calc.overtimeTransport + calc.overtimeFood)}`);
+        }
+
+        const deductions = [];
+        if ((d.fullLeaveDays || 0) > 0) {
+          deductions.push(
+            `Tam Gün İzin (${d.fullLeaveDays} gün)       : -${formatTL(
+              (d.fullLeaveDays || 0) * calc.dailySalary +
+              (d.fullLeaveDays || 0) * d.transportDaily +
+              (d.fullLeaveDays || 0) * d.foodDaily
+            )}`
+          );
+        }
+        if ((d.hourlyLeaveHours || 0) > 0) {
+          const hourlyTotal =
+            calc.totalLeaveSalaryCut -
+            (d.fullLeaveDays || 0) * calc.dailySalary +
+            (d.deductPerksOnHourly ? d.transportDaily : 0) +
+            (d.deductPerksOnHourly ? d.foodDaily : 0);
+          deductions.push(
+            `Saatlik İzin (${String(d.hourlyLeaveHours).replace('.', ',')} saat)    : -${formatTL(hourlyTotal)}`
+          );
+        }
+
+        const lines = [
+          `📊 *MAAŞ HESAPLAMA BORDROSU*`,
+          `📅 Dönem: *${item.month} ${item.year}*`,
+          `🗓️ Haftaiçi İş Günü: *${d.workdays || 0} gün*`,
+          `⏱️ Günlük Net Çalışma: *${formatDuration(calc.netWorkMins)}*`,
+          line,
+          `💰 *KAZANÇLAR*`,
+          ...earnings.map((e) => `• ${e}`),
+        ];
+
+        if (deductions.length > 0) {
+          lines.push(line, `📉 *KESİNTİLER*`);
+          deductions.forEach((dd) => lines.push(`• ${dd}`));
+        }
+
+        if ((d.overtimeDays || 0) > 0 || (d.fullLeaveDays || 0) > 0 || (d.hourlyLeaveHours || 0) > 0) {
+          lines.push(
+            `   └ Mesai Toplam: +${formatTL(overtimeTotal)} | İzin Toplam: -${formatTL(calc.totalLeaveCutDisplay)}`
+          );
+        }
+
+        lines.push(
+          line,
+          `💵 Net Nakit Maaş      : *${formatTL(calc.netSalary)}*`,
+          `🚌 Net Yol Parası      : *${formatTL(calc.netTransport)}*`,
+          `🍽️ Net Yemek (Setcard) : *${formatTL(calc.netFood)}*`,
+          line,
+          `✅ *GENEL TOPLAM HAKEDİŞ: ${formatTL(calc.grandTotal)}*`,
+          line,
+          `📌 Günlük Maaş: ${formatTL(calc.dailySalary)} | Mesai/gün: ${formatTL(calc.overtimePerDay)}`
+        );
+
+        return lines.join('\n');
       }
 
       /* =========================================================
@@ -1372,6 +1634,37 @@
 
         document.getElementById('btnPrintPdf').addEventListener('click', () => {
           window.print();
+        });
+
+        // Arşiv Detay Modalı event'leri
+        document.getElementById('archiveModalClose').addEventListener('click', closeArchiveModal);
+        document.getElementById('archiveModalBackdrop').addEventListener('click', closeArchiveModal);
+        document.getElementById('archiveModalLoad').addEventListener('click', () => {
+          if (archiveModalKey) {
+            const key = archiveModalKey;
+            closeArchiveModal();
+            loadArchive(key);
+          }
+        });
+        document.getElementById('archiveModalCopy').addEventListener('click', () => {
+          if (!archiveModalKey) return;
+          const arr = Array.isArray(state.archive) ? state.archive : [];
+          const item = arr.find((a) => a.key === archiveModalKey);
+          if (!item) return;
+          const text = buildSummaryFromData(item);
+          const ta = document.createElement('textarea');
+          ta.value = text;
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand('copy');
+            showToast('Bordro panoya kopyalandı.', 'success');
+          } catch (_) {
+            showToast('Kopyalama başarısız oldu.', 'error');
+          }
+          document.body.removeChild(ta);
         });
       }
 
