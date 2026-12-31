@@ -479,7 +479,7 @@
             <input id="paramTransportDaily" type="number" step="0.1" min="0" class="w-full sub-surface rounded-xl px-3 py-2 text-sm font-semibold tabular-nums" />
           </div>
           <div>
-            <label for="paramTransportMax" class="block text-xs font-semibold text-slate-400 mb-1">Aylık Max Yol (₺)</label>
+            <label for="paramTransportMax" class="block text-xs font-semibold text-slate-400 mb-1">Aylık Max Yol (₺) — 0 = sınırsız</label>
             <input id="paramTransportMax" type="number" step="5" min="0" class="w-full sub-surface rounded-xl px-3 py-2 text-sm font-semibold tabular-nums" />
           </div>
           <div>
@@ -487,7 +487,7 @@
             <input id="paramFoodDaily" type="number" step="5" min="0" class="w-full sub-surface rounded-xl px-3 py-2 text-sm font-semibold tabular-nums" />
           </div>
           <div>
-            <label for="paramFoodMax" class="block text-xs font-semibold text-slate-400 mb-1">Aylık Max Yemek (₺)</label>
+            <label for="paramFoodMax" class="block text-xs font-semibold text-slate-400 mb-1">Aylık Max Yemek (₺) — 0 = sınırsız</label>
             <input id="paramFoodMax" type="number" step="50" min="0" class="w-full sub-surface rounded-xl px-3 py-2 text-sm font-semibold tabular-nums" />
           </div>
         </div>
@@ -698,9 +698,9 @@
         baseSalary: 30000,
         overtimeRefHours: 9.5,
         transportDaily: 184.8,
-        transportMax: 4065,
+        transportMax: 0,
         foodDaily: 225,
-        foodMax: 4950,
+        foodMax: 0,
         shiftStart: '08:00',
         shiftEnd: '18:30',
         morningStart: '10:00',
@@ -1117,13 +1117,13 @@
           },
           {
             kalem: 'Temel Yol Parası (Haftaiçi)',
-            aciklama: `${state.workdays} gün × ${formatTL(state.transportDaily)} (Max: ${formatTL(state.transportMax)})`,
+            aciklama: `${state.workdays} gün × ${formatTL(state.transportDaily)}${state.transportMax > 0 ? ' (Max: ' + formatTL(state.transportMax) + ')' : ''}`,
             tutar: formatTL(calc.baseTransportCapped),
             color: 'text-sky-400',
           },
           {
             kalem: 'Temel Yemek / Setcard (Haftaiçi)',
-            aciklama: `${state.workdays} gün × ${formatTL(state.foodDaily)} (Max: ${formatTL(state.foodMax)})`,
+            aciklama: `${state.workdays} gün × ${formatTL(state.foodDaily)}${state.foodMax > 0 ? ' (Max: ' + formatTL(state.foodMax) + ')' : ''}`,
             tutar: formatTL(calc.baseFoodCapped),
             color: 'text-amber-400',
           },
@@ -1389,9 +1389,9 @@
           row('Temel Maaş', formatTL(calc.baseSalary)) +
           row('Günlük Maaş', formatTL(calc.dailySalary)) +
           row('Günlük Yol', formatTL(d.transportDaily)) +
-          row('Aylık Max Yol', formatTL(d.transportMax)) +
+          row('Aylık Max Yol', d.transportMax > 0 ? formatTL(d.transportMax) : 'Sınırsız') +
           row('Günlük Yemek', formatTL(d.foodDaily)) +
-          row('Aylık Max Yemek', formatTL(d.foodMax)) +
+          row('Aylık Max Yemek', d.foodMax > 0 ? formatTL(d.foodMax) : 'Sınırsız') +
           row('Mesai Referans Saat', `${String(calc.refHours).replace('.', ',')} saat`);
 
         let kazancRows = '';
