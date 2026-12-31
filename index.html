@@ -378,7 +378,7 @@
 
       <ul class="text-xs text-indigo-200/85 space-y-1.5 leading-relaxed">
         <li id="overtimeFormulaNote">• Mesai ücreti: (Maaş ÷ 30 ÷ 9,5) × 1,5 × saat = <strong class="text-white">0,00 ₺</strong></li>
-        <li id="overtimePerksNote">• Mesai yol/yemek: 10 saat = 1 günlük yol/yemek</li>
+        <li id="overtimePerksNote">• Mesai yol/yemek: her kayıt için tam gün</li>
       </ul>
     </section>
 
@@ -652,7 +652,7 @@
       <ul class="space-y-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
         <li>• <strong class="text-white">Haftasonu Kuralı:</strong> Cumartesi ve Pazar günleri maaş hesabına dahildir (30 gün tam), yol ve yemek sadece haftaiçi günler için hesaplanır.</li>
         <li>• <strong class="text-white">İzin Kuralı:</strong> Tam gün ücretsiz izinde 1 günlük maaş + yol + yemek; saatlik izinde net çalışma saatine oranlı maaş kesintisi uygulanır (isteğe bağlı yol + yemek kesintisi).</li>
-        <li id="ruleOvertimeText">• <strong class="text-white">Mesai Kuralı:</strong> Mesai ücreti (maaş / 30 / 9,5) × 1,5 × saat formülüyle hesaplanır. Her mesai kaydı için ayrı tarih/saat girilir; o gün için yol/yemek eklenip eklenmeyeceğini ayrı ayrı seçebilirsin. Mesai yol/yemek 10 saate oranlıdır (10 saat = 1 günlük).</li>
+        <li id="ruleOvertimeText">• <strong class="text-white">Mesai Kuralı:</strong> Mesai ücreti (maaş / 30 / 9,5) × 1,5 × saat formülüyle hesaplanır. Her mesai kaydı için ayrı tarih/saat girilir; o gün için yol/yemek eklenip eklenmeyeceğini ayrı ayrı seçebilirsin. Mesai yol/yemek her kayıt için <strong>tam gün</strong> sabit tutardır (kaç saat olursa olsun).</li>
       </ul>
     </section>
   </main>
@@ -910,10 +910,10 @@
           totalOvertimeHours += h;
           overtimeAmount += h * overtimePerHour;
           if (item.addTransport) {
-            overtimeTransport += (h / 10) * state.transportDaily;
+            overtimeTransport += state.transportDaily;
           }
           if (item.addFood) {
-            overtimeFood += (h / 10) * state.foodDaily;
+            overtimeFood += state.foodDaily;
           }
         });
 
@@ -980,8 +980,8 @@
           .map((item) => {
             const h = Math.max(0, Number(item.hours) || 0);
             const amount = h * calc.overtimePerHour;
-            const extra = (item.addTransport ? (h / 10) * state.transportDaily : 0) +
-                          (item.addFood ? (h / 10) * state.foodDaily : 0);
+            const extra = (item.addTransport ? state.transportDaily : 0) +
+                          (item.addFood ? state.foodDaily : 0);
             const perks = [];
             if (item.addTransport) perks.push('Yol');
             if (item.addFood) perks.push('Yemek');
@@ -1074,7 +1074,7 @@
           `• Mesai ücreti: (Maaş ÷ 30 ÷ ${String(calc.refHours).replace('.', ',')}) × 1,5 × toplam saat = <strong class="text-white">${formatTL(calc.overtimeAmount)}</strong>`;
         const perksNote = document.getElementById('overtimePerksNote');
         if (perksNote) {
-          perksNote.innerHTML = `• Mesai yol: <strong class="text-white">+${formatTL(calc.overtimeTransport)}</strong> | Mesai yemek: <strong class="text-white">+${formatTL(calc.overtimeFood)}</strong> (10 saat = 1 günlük)`;
+          perksNote.innerHTML = `• Mesai yol: <strong class="text-white">+${formatTL(calc.overtimeTransport)}</strong> | Mesai yemek: <strong class="text-white">+${formatTL(calc.overtimeFood)}</strong> (her kayıt için tam gün)`;
         }
 
         document.getElementById('fullLeaveVal').textContent = String(state.fullLeaveDays);
@@ -1139,7 +1139,7 @@
           if (calc.overtimeTransport + calc.overtimeFood > 0) {
             rows.push({
               kalem: 'Mesai Yol + Yemek',
-              aciklama: `${String(calc.totalOvertimeHours).replace('.', ',')} saat oranı (10s = 1 gün)`,
+              aciklama: `${String(calc.totalOvertimeHours).replace('.', ',')} saat (tam gün yol/yemek)`,
               tutar: `+${formatTL(calc.overtimeTransport + calc.overtimeFood)}`,
               color: 'text-emerald-400',
             });
@@ -1301,8 +1301,8 @@
           const h = Math.max(0, Number(item.hours) || 0);
           totalOvertimeHours += h;
           overtimeAmount += h * overtimePerHour;
-          if (item.addTransport) overtimeTransport += (h / 10) * d.transportDaily;
-          if (item.addFood) overtimeFood += (h / 10) * d.foodDaily;
+          if (item.addTransport) overtimeTransport += d.transportDaily;
+          if (item.addFood) overtimeFood += d.foodDaily;
         });
 
         const fullLeaveSalaryCut = (d.fullLeaveDays || 0) * dailySalary;
@@ -1404,7 +1404,7 @@
         if (otList.length > 0) {
           kazancRows += row(`Mesai Ücreti (${String(calc.totalOvertimeHours).replace('.', ',')} saat × ${formatTL(calc.overtimePerHour)}/saat)`, `+${formatTL(calc.overtimeAmount)}`, 'text-emerald-400');
           if (calc.overtimeTransport + calc.overtimeFood > 0) {
-            kazancRows += row(`Mesai Yol + Yemek (${String(calc.totalOvertimeHours).replace('.', ',')} saat oranı)`, `+${formatTL(calc.overtimeTransport + calc.overtimeFood)}`, 'text-emerald-400');
+            kazancRows += row(`Mesai Yol + Yemek (${String(calc.totalOvertimeHours).replace('.', ',')} saat)`, `+${formatTL(calc.overtimeTransport + calc.overtimeFood)}`, 'text-emerald-400');
           }
         }
 
@@ -1447,8 +1447,8 @@
           otList.forEach((o) => {
             const h = Math.max(0, Number(o.hours) || 0);
             const amt = h * calc.overtimePerHour;
-            const extra = (o.addTransport ? (h / 10) * d.transportDaily : 0) +
-                          (o.addFood ? (h / 10) * d.foodDaily : 0);
+            const extra = (o.addTransport ? d.transportDaily : 0) +
+                          (o.addFood ? d.foodDaily : 0);
             const perks = [];
             if (o.addTransport) perks.push('Yol');
             if (o.addFood) perks.push('Yemek');
@@ -1526,8 +1526,8 @@
           otList.forEach((o) => {
             const h = Math.max(0, Number(o.hours) || 0);
             const amt = h * calc.overtimePerHour;
-            const extra = (o.addTransport ? (h / 10) * d.transportDaily : 0) +
-                          (o.addFood ? (h / 10) * d.foodDaily : 0);
+            const extra = (o.addTransport ? d.transportDaily : 0) +
+                          (o.addFood ? d.foodDaily : 0);
             const perks = [];
             if (o.addTransport) perks.push('Yol');
             if (o.addFood) perks.push('Yemek');
@@ -1615,8 +1615,8 @@
           otList.forEach((o) => {
             const h = Math.max(0, Number(o.hours) || 0);
             const amt = h * calc.overtimePerHour;
-            const extra = (o.addTransport ? (h / 10) * state.transportDaily : 0) +
-                          (o.addFood ? (h / 10) * state.foodDaily : 0);
+            const extra = (o.addTransport ? state.transportDaily : 0) +
+                          (o.addFood ? state.foodDaily : 0);
             const perks = [];
             if (o.addTransport) perks.push('Yol');
             if (o.addFood) perks.push('Yemek');
@@ -1691,7 +1691,6 @@
           saveState();
         });
 
-        // Mesai ekle
         const addBtn = document.getElementById('btnAddOvertime');
         if (addBtn) addBtn.addEventListener('click', addOvertime);
 
@@ -1849,7 +1848,6 @@
 
       recalcWorkdaysFromPeriod();
 
-      // Bugünün tarihini default koy
       const dateInput = document.getElementById('newOvertimeDate');
       if (dateInput && !dateInput.value) {
         const now = new Date();
